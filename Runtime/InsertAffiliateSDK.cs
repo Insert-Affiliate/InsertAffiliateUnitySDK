@@ -1768,6 +1768,12 @@ namespace InsertAffiliate
                     yield break;
                 }
 
+                if (request.responseCode == 429)
+                {
+                    Debug.LogWarning($"[Insert Affiliate] Rate limited. The short code '{shortCode}' was not stored.");
+                    yield break;
+                }
+
                 if (request.result == UnityWebRequest.Result.ConnectionError || request.responseCode == 0)
                 {
                     Debug.LogError($"[Insert Affiliate] Error fetching deep link data: {request.error}");
