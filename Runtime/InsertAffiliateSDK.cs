@@ -1628,6 +1628,10 @@ namespace InsertAffiliate
                     shortCode = afterScheme;
                 }
 
+                // Drop any query string or fragment so it can't end up in the stored code
+                int junkIndex = shortCode.IndexOfAny(new[] { '?', '#', '&' });
+                if (junkIndex >= 0) shortCode = shortCode.Substring(0, junkIndex);
+
                 shortCode = shortCode.Trim('/').ToUpper();
 
                 if (verboseLogging)
