@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - **Insert Links** (universal links, custom-domain https links, the `ia-` scheme and the Android `insertAffiliate` parameter) now ask the backend to validate the short code (`getDeepLinkData`) before storing it, and store the server's code. A not-found, error or rate-limited (429) reply stores nothing. If the server can't be reached or can't confirm the code, the code from the link is stored. A link whose code is already stored is skipped without a lookup
-- `GetDeepLinkData()` now returns the `getDeepLinkData` response instead of the `checkAffiliateExists` response, and `GetAffiliateId()` returns the server's code
+- For codes confirmed from those links, `GetDeepLinkData()` now returns the `getDeepLinkData` response instead of the `checkAffiliateExists` response, and `GetAffiliateId()` returns the server's code. `SetShortCode` and the install referrer still store the `checkAffiliateExists` response
 - Install referrer handling is unchanged
 
 ## [1.6.0] - 2026-11-26

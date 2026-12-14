@@ -1724,6 +1724,16 @@ namespace InsertAffiliate
         /// </summary>
         private static void ValidateAndStoreShortCode(string shortCode, string linkCompanyCode, AffiliateAssociationSource source)
         {
+            // A bare "ia-co://insert-affiliate" link has no code, so there is nothing to look up
+            if (string.IsNullOrEmpty(shortCode) || shortCode.StartsWith("INSERT-AFFILIATE", StringComparison.Ordinal))
+            {
+                if (verboseLogging)
+                {
+                    Debug.Log("[Insert Affiliate] Link has no short code, ignoring");
+                }
+                return;
+            }
+
             // Storing the same identifier is a no-op, so skip the call (it counts as a click)
             string alreadyStored = $"{shortCode}-{GetOrCreateShortUniqueDeviceID()}";
             string existingIdentifier = PlayerPrefs.GetString(KEY_INSERT_AFFILIATE_IDENTIFIER, string.Empty);
