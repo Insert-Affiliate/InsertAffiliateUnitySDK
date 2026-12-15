@@ -1662,12 +1662,15 @@ namespace InsertAffiliate
                     shortCode = pathComponents[4];
                 }
 
-                if (!string.IsNullOrEmpty(shortCode))
+                if (shortCode != null)
                 {
                     int queryIndex = shortCode.IndexOfAny(new[] { '?', '#' });
                     if (queryIndex >= 0) shortCode = shortCode.Substring(0, queryIndex);
                     shortCode = shortCode.ToUpperInvariant();
+                }
 
+                if (!string.IsNullOrEmpty(shortCode))
+                {
                     if (verboseLogging)
                     {
                         Debug.Log($"[Insert Affiliate] Universal link detected - Company: {linkCompanyCode}, Short code: {shortCode}");
