@@ -1593,7 +1593,7 @@ namespace InsertAffiliate
 
                 if (!string.IsNullOrEmpty(param))
                 {
-                    string shortCode = param.Trim().ToUpper();
+                    string shortCode = param.Trim().ToUpperInvariant();
                     if (verboseLogging)
                     {
                         Debug.Log($"[Insert Affiliate] Android query parameter detected - Short code: {shortCode}");
@@ -1632,7 +1632,7 @@ namespace InsertAffiliate
                 int junkIndex = shortCode.IndexOfAny(new[] { '?', '#', '&' });
                 if (junkIndex >= 0) shortCode = shortCode.Substring(0, junkIndex);
 
-                shortCode = shortCode.Trim('/').ToUpper();
+                shortCode = shortCode.Trim('/').ToUpperInvariant();
 
                 if (verboseLogging)
                 {
@@ -1664,9 +1664,9 @@ namespace InsertAffiliate
 
                 if (!string.IsNullOrEmpty(shortCode))
                 {
-                    int queryIndex = shortCode.IndexOf('?');
+                    int queryIndex = shortCode.IndexOfAny(new[] { '?', '#' });
                     if (queryIndex >= 0) shortCode = shortCode.Substring(0, queryIndex);
-                    shortCode = shortCode.ToUpper();
+                    shortCode = shortCode.ToUpperInvariant();
 
                     if (verboseLogging)
                     {
@@ -1694,9 +1694,9 @@ namespace InsertAffiliate
                     string linkCompanyCode = pathComponents[3];
                     string shortCode = pathComponents[4];
 
-                    int queryIndex = shortCode.IndexOf('?');
+                    int queryIndex = shortCode.IndexOfAny(new[] { '?', '#' });
                     if (queryIndex >= 0) shortCode = shortCode.Substring(0, queryIndex);
-                    shortCode = shortCode.Trim('/').ToUpper();
+                    shortCode = shortCode.Trim('/').ToUpperInvariant();
 
                     if (string.IsNullOrEmpty(companyCode) || linkCompanyCode.ToLower() != companyCode.ToLower())
                     {
