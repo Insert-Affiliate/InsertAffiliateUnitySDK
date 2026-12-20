@@ -19,6 +19,7 @@ namespace InsertAffiliate
         private static bool verboseLogging = false;
         private static bool insertLinksEnabled = false;
         private static bool insertLinksClipboardEnabled = false;
+        private static bool insertLinksClipboardOnly = false;
         private static float? affiliateAttributionActiveTime = null;
         private static bool preventAffiliateTransfer = false;
 
@@ -157,13 +158,15 @@ namespace InsertAffiliate
         /// <param name="insertLinksEnabled">Enable Insert Links deep linking</param>
         /// <param name="affiliateAttributionActiveTime">Optional attribution timeout in seconds</param>
         /// <param name="preventAffiliateTransfer">If true, prevents overwriting an existing affiliate with a new one</param>
+        /// <param name="insertLinksClipboardOnly">If true, matches iOS installs by the clipboard ID only and sends no device details</param>
         public static void Initialize(
             string companyCode,
             bool verboseLogging = false,
             bool insertLinksEnabled = false,
             bool insertLinksClipboardEnabled = false,
             float? affiliateAttributionActiveTime = null,
-            bool preventAffiliateTransfer = false)
+            bool preventAffiliateTransfer = false,
+            bool insertLinksClipboardOnly = false)
         {
             if (isInitialized)
             {
@@ -180,7 +183,8 @@ namespace InsertAffiliate
             InsertAffiliateSDK.companyCode = companyCode;
             InsertAffiliateSDK.verboseLogging = verboseLogging;
             InsertAffiliateSDK.insertLinksEnabled = insertLinksEnabled;
-            InsertAffiliateSDK.insertLinksClipboardEnabled = insertLinksClipboardEnabled;
+            InsertAffiliateSDK.insertLinksClipboardEnabled = insertLinksClipboardEnabled || insertLinksClipboardOnly;
+            InsertAffiliateSDK.insertLinksClipboardOnly = insertLinksClipboardOnly;
             InsertAffiliateSDK.affiliateAttributionActiveTime = affiliateAttributionActiveTime;
             InsertAffiliateSDK.preventAffiliateTransfer = preventAffiliateTransfer;
 
@@ -332,7 +336,39 @@ namespace InsertAffiliate
                 return;
             }
 
+            if (insertLinksClipboardOnly)
+            {
+                SendClipboardId();
+                return;
+            }
+
             InsertAffiliateCoroutineRunner.Instance.StartCoroutine(SendInsertLinksDetectionCoroutine());
+        }
+
+        /// <summary>
+        /// Sends the clipboard ID with no device details, and nothing at all when there isn't one.
+        /// </summary>
+        private static void SendClipboardId()
+        {
+            string clipboardId = GetClipboardUUID();
+            if (string.IsNullOrEmpty(clipboardId))
+            {
+                // Marked as done so the paste prompt doesn't come back on every launch
+                PlayerPrefs.SetInt(KEY_SYSTEM_INFO_SENT, 1);
+                PlayerPrefs.Save();
+                if (verboseLogging) Debug.Log("[Insert Affiliate] Clipboard only: no click ID on the clipboard, nothing sent");
+                return;
+            }
+
+            string payload = JsonUtility.ToJson(new ClipboardOnlyPayload { clipboardID = clipboardId });
+            InsertAffiliateCoroutineRunner.Instance.StartCoroutine(PostInsertLinksDetection(payload));
+        }
+
+        // Separate from InsertLinksDetectionPayload because JsonUtility writes every field, even empty ones
+        [System.Serializable]
+        private class ClipboardOnlyPayload
+        {
+            public string clipboardID;
         }
 
         [System.Serializable]
@@ -453,8 +489,11 @@ namespace InsertAffiliate
                 payload.clipboardID = clipboardUUID;
             }
 
-            string jsonPayload = JsonUtility.ToJson(payload);
+            yield return PostInsertLinksDetection(JsonUtility.ToJson(payload));
+        }
 
+        private static IEnumerator PostInsertLinksDetection(string jsonPayload)
+        {
             if (verboseLogging)
             {
                 Debug.Log($"[Insert Affiliate] Insert Links detection payload: {jsonPayload}");
