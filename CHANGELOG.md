@@ -5,6 +5,11 @@ All notable changes to the Insert Affiliate Unity SDK will be documented in this
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.0] - 2026-12-20
+
+### Added
+- **Clipboard only matching** - new `insertLinksClipboardOnly` option on `Initialize` (default `false`). On iOS, Insert Links installs are matched only by the ID on the clipboard. The SDK collects and sends no device details, and sends nothing when there is no ID
+
 ## [1.7.0] - 2026-12-08
 
 ### Changed

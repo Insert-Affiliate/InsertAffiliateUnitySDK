@@ -548,6 +548,12 @@ InsertAffiliateSDK.Initialize(
 );
 ```
 
+**Matching by clipboard only:** add `insertLinksClipboardOnly: true` to match iOS installs only by the ID copied to the clipboard (default: `false`).
+- The SDK doesn't collect or send device details. It sends the clipboard ID, or nothing if there isn't one
+- It turns on clipboard access by itself, so iOS shows the same paste prompt
+- If the ID isn't on the clipboard, for example because the user declines the paste, the install can't be matched from the link
+- To stop your links collecting visitor details too, turn on **Match installs by the clipboard ID only** in your [dashboard settings](https://app.insertaffiliate.com/settings) once this version of your app is live
+
 #### 2. Handle Deep Links
 
 ```csharp
